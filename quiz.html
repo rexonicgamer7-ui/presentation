@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اسلامی معلومات کوئز</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Nastaliq Urdu', serif;
+            background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #047857 100%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        .option-btn {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .fade-enter {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .fade-exit {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(52, 211, 153, 0.2); }
+            50% { box-shadow: 0 0 20px rgba(52, 211, 153, 0.6); }
+        }
+        .correct-glow {
+            animation: glow 1.5s infinite;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4">
+
+    <div id="app" class="w-full max-w-2xl">
+        <!-- Header -->
+        <header class="text-center mb-8 animate-bounce">
+            <h1 class="text-4xl md:text-5xl font-bold text-white mb-2 drop-shadow-lg">اسلامی معلومات کوئز</h1>
+            <div class="h-1 w-32 bg-emerald-400 mx-auto rounded-full"></div>
+        </header>
+
+        <!-- Quiz Container -->
+        <main class="glass-card rounded-3xl p-6 md:p-10 text-white relative overflow-hidden">
+            
+            <!-- Progress Bar -->
+            <div id="progress-container" class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span id="section-title" class="text-emerald-300 font-bold text-xl">قرآن سیکشن</span>
+                    <span id="progress-text" class="text-sm font-medium">سوال 1/5</span>
+                </div>
+                <div class="w-full bg-white/10 h-2 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="bg-emerald-400 h-full transition-all duration-500" style="width: 20%"></div>
+                </div>
+            </div>
+
+            <!-- Quiz Content -->
+            <div id="quiz-content" class="transition-opacity duration-500">
+                <h2 id="question-text" class="text-2xl md:text-3xl font-medium leading-relaxed mb-8 text-right">
+                    قرآن مجید کی سب سے طویل سورت کونسی ہے؟
+                </h2>
+
+                <div id="options-grid" class="grid grid-cols-1 gap-4">
+                    <!-- Options will be injected here -->
+                </div>
+            </div>
+
+            <!-- Transition/Next Screen (Hidden by default) -->
+            <div id="transition-screen" class="hidden absolute inset-0 bg-emerald-900/95 flex flex-col items-center justify-center text-center p-6 z-20">
+                <div class="mb-6 bg-white/10 p-6 rounded-full">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-20 w-20 text-emerald-400 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <h2 id="transition-heading" class="text-3xl font-bold mb-4">ماشاءاللہ!</h2>
+                <p id="transition-subtext" class="text-xl mb-8">آپ نے پہلا سیکشن مکمل کر لیا۔</p>
+                <button id="next-section-btn" class="bg-emerald-500 hover:bg-emerald-400 text-white font-bold py-3 px-10 rounded-full transition-all transform hover:scale-105 active:scale-95 shadow-lg">
+                    اگلا سیکشن شروع کریں
+                </button>
+            </div>
+
+            <!-- Final Result Screen (Hidden by default) -->
+            <div id="result-screen" class="hidden flex flex-col items-center justify-center text-center py-10">
+                <h2 class="text-4xl font-bold mb-4 text-emerald-300">کوئز مکمل!</h2>
+                <div class="text-6xl font-bold mb-6" id="final-score-display">0/15</div>
+                <p id="result-feedback" class="text-xl mb-8 opacity-90">بہترین کوشش!</p>
+                <button onclick="location.reload()" class="bg-white text-emerald-900 font-bold py-4 px-12 rounded-full transition-all transform hover:scale-105 active:scale-95 shadow-xl">
+                    دوبارہ شروع کریں
+                </button>
+            </div>
+
+        </main>
+        
+        <footer class="mt-8 text-center text-white/60 text-sm">
+            &copy; ۲۰۲۴ اسلامی کوئز ایپ
+        </footer>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                section: "قرآن سیکشن",
+                questions: [
+                    { q: "قرآن مجید میں کل کتنی منزلیں ہیں؟", a: ["5", "7", "9", "11"], c: 1 },
+                    { q: "وہ کونسی سورت ہے جو دو مرتبہ نازل ہوئی؟", a: ["سورہ فاتحہ", "سورہ اخلاص", "سورہ یٰسین", "سورہ رحمن"], c: 0 },
+                    { q: "قرآن مجید کی کس سورت میں 'بسم اللہ' دو بار آئی ہے؟", a: ["سورہ بقرہ", "سورہ نمل", "سورہ توبہ", "سورہ مائدہ"], c: 1 },
+                    { q: "قرآن مجید کی زینت کس سورت کو کہا جاتا ہے؟", a: ["سورہ رحمن", "سورہ یٰسین", "سورہ ملک", "سورہ واقعہ"], c: 0 },
+                    { q: "قرآن مجید کا دل کس سورت کو کہا جاتا ہے؟", a: ["سورہ فاتحہ", "سورہ اخلاص", "سورہ یٰسین", "سورہ کوثر"], c: 2 }
+                ]
+            },
+            {
+                section: "روزہ سیکشن",
+                questions: [
+                    { q: "روزہ کب فرض ہوا؟", a: ["1 ہجری", "2 ہجری", "3 ہجری", "5 ہجری"], c: 1 },
+                    { q: "کس عمل سے روزہ نہیں ٹوٹتا لیکن اجر کم ہو جاتا ہے؟", a: ["غیبت کرنا", "پانی پینا", "کھانا کھانا", "قے کرنا"], c: 0 },
+                    { q: "قرآن مجید میں کس رات کو ہزار مہینوں سے بہتر بتایا گیا ہے؟", a: ["شبِ برات", "شبِ قدر", "شبِ معراج", "جمعہ کی رات"], c: 1 },
+                    { q: "روزہ دار کے لیے جنت کے مخصوص دروازے کا نام کیا ہے؟", a: ["باب السلام", "باب الریان", "باب الصلاۃ", "باب الجہاد"], c: 1 },
+                    { q: "اعتکاف کی کتنی اقسام ہیں؟", a: ["2", "3", "4", "5"], c: 1 }
+                ]
+            },
+            {
+                section: "زکوٰۃ سیکشن",
+                questions: [
+                    { q: "سونے پر زکوٰۃ کا نصاب کتنا ہے؟", a: ["5 تولہ", "7.5 تولہ", "10 تولہ", "12 تولہ"], c: 1 },
+                    { q: "زکوٰۃ کے کتنے مصارف قرآن میں بیان کیے گئے ہیں؟", a: ["6", "7", "8", "10"], c: 2 },
+                    { q: "چاندی پر زکوٰۃ کا نصاب کتنا ہے؟", a: ["40 تولہ", "52.5 تولہ", "60 تولہ", "70 تولہ"], c: 1 },
+                    { q: "زکوٰۃ اسلام کا کونسا رکن ہے؟", a: ["دوسرا", "تیسرا", "چوتھا", "پانچواں"], c: 1 },
+                    { q: "کیا غیر مسلم کو زکوٰۃ دی جا سکتی ہے؟", a: ["جی ہاں", "جی نہیں", "صرف رشتہ دار ہو تو", "مشکوک ہے"], c: 1 }
+                ]
+            }
+        ];
+
+        let currentSectionIdx = 0;
+        let currentQuestionIdx = 0;
+        let score = 0;
+        let canAnswer = true;
+
+        const sectionTitleEl = document.getElementById('section-title');
+        const progressTextEl = document.getElementById('progress-text');
+        const progressBarEl = document.getElementById('progress-bar');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsGridEl = document.getElementById('options-grid');
+        const quizContentEl = document.getElementById('quiz-content');
+        const transitionScreenEl = document.getElementById('transition-screen');
+        const resultScreenEl = document.getElementById('result-screen');
+        const nextSectionBtn = document.getElementById('next-section-btn');
+
+        function initQuiz() {
+            showQuestion();
+        }
+
+        function showQuestion() {
+            canAnswer = true;
+            const currentSection = quizData[currentSectionIdx];
+            const currentQuestion = currentSection.questions[currentQuestionIdx];
+            
+            // Update UI
+            sectionTitleEl.textContent = currentSection.section;
+            progressTextEl.textContent = `سوال ${currentQuestionIdx + 1}/5`;
+            progressBarEl.style.width = `${((currentQuestionIdx + 1) / 5) * 100}%`;
+            
+            questionTextEl.classList.remove('opacity-0');
+            questionTextEl.textContent = currentQuestion.q;
+
+            optionsGridEl.innerHTML = '';
+            currentQuestion.a.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-right p-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-lg md:text-xl transform hover:-translate-y-1 active:scale-95';
+                btn.textContent = option;
+                btn.onclick = () => handleAnswer(index, btn);
+                optionsGridEl.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selectedIdx, btnElement) {
+            if (!canAnswer) return;
+            canAnswer = false;
+
+            const currentQuestion = quizData[currentSectionIdx].questions[currentQuestionIdx];
+            const correctIdx = currentQuestion.c;
+            const allButtons = optionsGridEl.querySelectorAll('button');
+
+            if (selectedIdx === correctIdx) {
+                score++;
+                btnElement.classList.add('bg-emerald-500', 'border-emerald-400', 'correct-glow', 'scale-105');
+                btnElement.classList.remove('bg-white/10', 'hover:bg-white/20');
+            } else {
+                btnElement.classList.add('bg-red-500', 'border-red-400', 'scale-95');
+                btnElement.classList.remove('bg-white/10', 'hover:bg-white/20');
+                // Highlight the correct one
+                allButtons[correctIdx].classList.add('bg-emerald-500/50', 'border-emerald-400');
+            }
+
+            setTimeout(() => {
+                nextStep();
+            }, 1500);
+        }
+
+        function nextStep() {
+            currentQuestionIdx++;
+            
+            if (currentQuestionIdx < 5) {
+                quizContentEl.style.opacity = '0';
+                setTimeout(() => {
+                    showQuestion();
+                    quizContentEl.style.opacity = '1';
+                }, 300);
+            } else {
+                handleSectionTransition();
+            }
+        }
+
+        function handleSectionTransition() {
+            currentSectionIdx++;
+            currentQuestionIdx = 0;
+
+            if (currentSectionIdx < quizData.length) {
+                // Show transition screen
+                document.getElementById('transition-subtext').textContent = `آپ نے ${quizData[currentSectionIdx-1].section} مکمل کر لیا ہے۔`;
+                transitionScreenEl.classList.remove('hidden');
+                transitionScreenEl.classList.add('flex');
+            } else {
+                showResults();
+            }
+        }
+
+        nextSectionBtn.onclick = () => {
+            transitionScreenEl.classList.add('hidden');
+            transitionScreenEl.classList.remove('flex');
+            showQuestion();
+        };
+
+        function showResults() {
+            document.getElementById('progress-container').classList.add('hidden');
+            quizContentEl.classList.add('hidden');
+            resultScreenEl.classList.remove('hidden');
+            
+            const finalScoreEl = document.getElementById('final-score-display');
+            const feedbackEl = document.getElementById('result-feedback');
+            
+            finalScoreEl.textContent = `${score}/15`;
+            
+            if (score === 15) feedbackEl.textContent = "سبحان اللہ! بہترین علم۔";
+            else if (score >= 10) feedbackEl.textContent = "ماشاءاللہ! بہت عمدہ کارکردگی۔";
+            else if (score >= 5) feedbackEl.textContent = "اچھی کوشش ہے، مزید مطالعہ کریں۔";
+            else feedbackEl.textContent = "کوئی بات نہیں، دوبارہ کوشش کریں۔";
+        }
+
+        // Run on load
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
+

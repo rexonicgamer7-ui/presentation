@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Islamic Knowledge Presentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #012b26;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        .app-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .fullscreen-bg {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* Hotspots Layer */
+        .hotspot-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+        }
+
+        .hotspot {
+            position: absolute;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0); 
+            width: 72%;
+            height: 8.5%;
+            left: 14%;
+        }
+
+        /* Hotspot Positions */
+        #quran-btn { top: 29.5%; }
+        #roza-btn { top: 41%; }
+        #zakat-btn { top: 52.5%; }
+        #quiz-btn { top: 64%; }
+
+        /* Overlay */
+        #content-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: black;
+            z-index: 100;
+            display: none;
+            flex-direction: column;
+        }
+
+        #content-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* PEHLE JAISA BACK BUTTON (BOTTOM RIGHT) */
+        .close-btn {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #d4af37, #b8860b);
+            color: #012b26;
+            font-weight: bold;
+            border-radius: 50px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            cursor: pointer;
+            z-index: 110;
+            text-transform: uppercase;
+            font-size: 14px;
+            border: 2px solid #fff;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .close-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.6);
+        }
+
+        .close-btn:active {
+            transform: scale(0.95);
+        }
+
+        @media screen and (max-aspect-ratio: 9/16) {
+            .fullscreen-bg {
+                object-fit: cover;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <img src="img.png" alt="Presentation Poster" class="fullscreen-bg">
+
+        <div class="hotspot-layer">
+            <div id="quran-btn" class="hotspot" onclick="openContent('quran.pdf')"></div>
+            <div id="roza-btn" class="hotspot" onclick="openContent('roza.pdf')"></div>
+            <div id="zakat-btn" class="hotspot" onclick="openContent('zakat.pdf')"></div>
+            <div id="quiz-btn" class="hotspot" onclick="openContent('quiz.html')"></div>
+        </div>
+    </div>
+
+    <div id="content-overlay">
+        <div class="close-btn" onclick="closeContent()">✖ Close PDF</div>
+        <iframe id="content-frame" src=""></iframe>
+    </div>
+
+    <script>
+        function openContent(url) {
+            const overlay = document.getElementById('content-overlay');
+            const frame = document.getElementById('content-frame');
+            frame.src = url;
+            overlay.style.display = 'flex';
+        }
+
+        function closeContent() {
+            const overlay = document.getElementById('content-overlay');
+            const frame = document.getElementById('content-frame');
+            overlay.style.display = 'none';
+            frame.src = '';
+        }
+    </script>
+
+</body>
+</html>
